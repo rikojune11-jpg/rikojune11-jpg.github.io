@@ -117,6 +117,26 @@
   .custom-color input[type="color"]{width:30px;height:30px;border:none;padding:0;background:none;cursor:pointer}
   .custom-color input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
   .custom-color input[type="color"]::-webkit-color-swatch{border:1px solid rgba(47,58,69,.18);border-radius:50%}
+  .field>span small{color:var(--ink-soft);font-weight:600;font-size:12px;margin-left:7px}
+  .city-current{font-size:13.5px;color:var(--ink-soft);margin:0 0 10px}
+  .city-current b{color:var(--blue-deep);font-size:15.5px}
+  .city-search input{
+    width:100%;font:inherit;font-size:15px;padding:12px 14px;min-height:46px;
+    border:1.5px solid var(--line);border-radius:12px;background:#f7fbfe;color:var(--ink);
+  }
+  .city-results{margin-top:9px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+  .city-results:empty{display:none}
+  .city-result{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;
+    text-align:left;background:#fff;border:none;border-bottom:1px solid var(--line);
+    padding:11px 14px;font-size:14.5px;color:var(--ink);
+  }
+  .city-result:last-child{border-bottom:none}
+  .city-result:hover{background:var(--blue-pale)}
+  .city-result .r-name{font-weight:700}
+  .city-result .r-sub{color:var(--ink-soft);font-size:12.5px;text-align:right}
+  .city-note{font-size:12.5px;color:var(--ink-soft);margin:8px 2px 0;line-height:1.6}
+  .city-chips{margin-top:12px}
 
   .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
   .toggle-row .t-label{font-weight:700;font-size:14px}
@@ -226,7 +246,9 @@
   }
   .w-weather .inner{width:100%;padding:4.5cqw 6cqw}
   .w-weather .w-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4cqw}
-  .w-weather .place{font-size:min(4.8cqw,6.5vh);font-weight:800;letter-spacing:.22em;line-height:1.15}
+  .w-weather .w-head>div:first-child{min-width:0}
+  .w-weather .place{font-size:min(4.8cqw,6.5vh);font-weight:800;letter-spacing:.14em;line-height:1.15;overflow-wrap:anywhere}
+  .w-weather .place-long{font-size:min(3.5cqw,4.8vh);letter-spacing:.06em}
   .w-weather .place-sub{font-size:min(2.9cqw,4vh);font-weight:600;letter-spacing:.34em;opacity:.45;margin-top:.7cqw}
   .w-weather .date-en{font-size:min(4cqw,5.5vh);font-weight:700;margin-top:2.6cqw;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
   .w-weather .date-jp2{font-size:min(3.4cqw,4.5vh);font-weight:500;opacity:.55;margin-top:.6cqw}
@@ -253,16 +275,43 @@
     margin-top:2cqw;background:#fff;border:1.5px solid var(--line);color:var(--blue-deep);
     border-radius:999px;padding:8px 20px;font-weight:800;font-size:14px;font-family:inherit;
   }
+  /* 現在の天気アイコン（右上）だけ、天気ごとに控えめに動く。週間予報は静止。 */
   @media (prefers-reduced-motion:no-preference){
-    .w-weather .icon svg .sun-rays{transform-origin:center;animation:sunspin 24s linear infinite}
-    .w-weather .icon svg .drift{animation:drift 4.5s ease-in-out infinite alternate}
+    .w-weather .current .icon svg .sun-rays{transform-box:fill-box;transform-origin:center;animation:sunspin 26s linear infinite}
+    .w-weather .current .icon svg .sun-core{transform-box:fill-box;transform-origin:center;animation:sunpulse 3.8s ease-in-out infinite}
+    .w-weather .current .icon svg .moon-body{transform-box:fill-box;transform-origin:center;animation:sunpulse 5s ease-in-out infinite}
+    .w-weather .current .icon svg .drift{animation:drift 4.5s ease-in-out infinite alternate}
+    .w-weather .current .icon svg .drops line{animation:raindrop 1.15s ease-in infinite}
+    .w-weather .current .icon svg .drops line:nth-child(2){animation-delay:.38s}
+    .w-weather .current .icon svg .drops line:nth-child(3){animation-delay:.76s}
+    .w-weather .current .icon svg .flakes circle{animation:snowfall 2.9s ease-in-out infinite}
+    .w-weather .current .icon svg .flakes circle:nth-child(2){animation-delay:.95s}
+    .w-weather .current .icon svg .flakes circle:nth-child(3){animation-delay:1.9s}
+    .w-weather .current .icon svg .bolt{animation:boltflicker 2.8s ease-in-out infinite}
+    .w-weather .current .icon svg .fog-lines line{animation:fogslide 4.2s ease-in-out infinite alternate}
+    .w-weather .current .icon svg .fog-lines line:nth-child(2){animation-delay:-2.1s}
   }
   @keyframes sunspin{to{transform:rotate(360deg)}}
-  @keyframes drift{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
+  @keyframes sunpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  @keyframes drift{from{transform:translateX(-1.8px)}to{transform:translateX(1.8px)}}
+  @keyframes raindrop{
+    0%{transform:translateY(-2.5px);opacity:0}
+    28%{opacity:1}
+    72%{opacity:1}
+    100%{transform:translateY(4.5px);opacity:0}
+  }
+  @keyframes snowfall{
+    0%{transform:translate(1px,-2.5px);opacity:0}
+    30%{opacity:1}
+    100%{transform:translate(-2px,4.5px);opacity:0}
+  }
+  @keyframes boltflicker{0%,100%{opacity:1}42%{opacity:.5}58%{opacity:.9}72%{opacity:.6}}
+  @keyframes fogslide{from{transform:translateX(-2.2px)}to{transform:translateX(2.2px)}}
 
   .mini .w-weather .forecast,.mini .w-weather .date-jp2,.mini .w-weather .place-sub,.mini .w-day .sub{display:none}
   .mini .w-weather .inner{padding:6cqw}
   .mini .w-weather .place{font-size:8cqw}
+  .mini .w-weather .place-long{font-size:5.8cqw}
   .mini .w-weather .date-en{font-size:6.8cqw;margin-top:3cqw}
   .mini .w-weather .icon{width:17cqw;height:17cqw}
   .mini .w-weather .temp{font-size:17cqw}
@@ -290,8 +339,8 @@
   <header class="hero">
     <p class="logo">m y &nbsp;w i d g e t</p>
     <h1>天気ウィジェットに、<span class="hl">日にち</span>をプラス。</h1>
-    <p>千葉の天気と7日予報の上に、今日の日付と曜日。<br>すっきりした見た目のまま、URLをコピーしてNotionに貼るだけです。</p>
-    <span class="free">ログインなし ・ 無料 ・ 透明背景OK</span>
+    <p>好きな都市の天気と7日予報の上に、今日の日付と曜日。<br>すっきりした見た目のまま、URLをコピーしてNotionに貼るだけです。</p>
+    <span class="free">ログインなし ・ 無料 ・ 都市を選べる ・ 透明背景OK</span>
   </header>
 
   <main class="wrap">
@@ -304,8 +353,20 @@
         </section>
 
         <section class="step" aria-labelledby="step2">
-          <h2 id="step2"><span class="num">2</span>デザインをかざる</h2>
+          <h2 id="step2"><span class="num">2</span>都市とデザインをえらぶ</h2>
           <p class="hint">変えた瞬間に、プレビューとURLへ反映されます。</p>
+
+          <div class="field">
+            <span>都市<small>Weather用</small></span>
+            <p class="city-current" id="cityCurrent"></p>
+            <div class="city-search">
+              <input id="cityInput" type="search" autocomplete="off" spellcheck="false"
+                     placeholder="都市名を検索（例：大阪市、Paris）" aria-label="都市名を検索">
+            </div>
+            <div class="city-results" id="cityResults" aria-label="都市の候補"></div>
+            <p class="city-note" id="cityNote">候補から選ぶと、その都市の天気に切り替わります。日本の都市は「大阪市」のように市まで入れると見つかりやすいです。</p>
+            <div class="opts city-chips" id="cityChips" aria-label="よく使う都市"></div>
+          </div>
 
           <div class="field">
             <span>背景</span>
@@ -351,15 +412,15 @@
 
         <section class="step" aria-labelledby="step3">
           <h2 id="step3"><span class="num">3</span>URLをコピーして貼る</h2>
-          <p class="hint">設定はURLの中に入っています。保存もログインもいりません。下に公開先のURLを入れると、Notionに貼れる完成形になります（未入力のときは設定部分だけ表示）。</p>
+          <p class="hint">都市やデザインの設定はURLの中に入っています。保存もログインもいりません。そのままコピーしてNotionに貼れます。</p>
           <div class="url-box">
             <input id="embedUrl" type="text" readonly aria-label="埋め込み用URL">
             <button type="button" class="btn-primary" id="copyBtn">コピー</button>
             <a class="btn-ghost" id="openSolo" href="#" target="_blank" rel="noopener">単体で開く</a>
           </div>
           <div class="base-row">
-            <label for="baseUrl">公開先のURL（このページをGitHub Pagesなどに置いたら、そのURLを入力）</label>
-            <input id="baseUrl" type="text" spellcheck="false" autocomplete="off" placeholder="https://yourname.github.io/my-widget/">
+            <label for="baseUrl">公開先のURL（初期値は公開中のGitHub Pagesです。自分の場所に置いたら書き換えてください）</label>
+            <input id="baseUrl" type="text" spellcheck="false" autocomplete="off" value="https://rikojune11-jpg.github.io/" placeholder="https://yourname.github.io/my-widget/">
           </div>
           <div class="howto">
             <b>Notionへの貼り方</b><br>
@@ -371,7 +432,7 @@
 
     <p class="mechanism">
       仕組みはシンプル。ウィジェットは小さなWebページで、NotionはそのURLを表示しているだけ。<br>
-      天気はOpen-Meteoの無料APIから千葉市の現在天気と7日予報を取得し、日付と曜日は自動で切り替わります。
+      天気はOpen-Meteoの無料APIから選んだ都市の現在天気と7日予報を取得し、日付と曜日は自動で切り替わります。
     </p>
   </main>
 </div>
@@ -383,7 +444,7 @@
   "use strict";
 
   var WIDGETS = [
-    { id:"weather", name:"Weather", desc:"千葉の天気＋日にち。これが主役。" },
+    { id:"weather", name:"Weather", desc:"好きな都市の天気＋日にち。これが主役。" },
     { id:"day",     name:"Day",     desc:"曜日と日付だけを大きく。" },
     { id:"clock",   name:"Clock",   desc:"今の時刻を秒まで。日付つき。" }
   ];
@@ -423,13 +484,39 @@
     if(/^[0-9a-fA-F]{6}$/.test(v)) return "#"+v.toLowerCase();
     return "ink";
   }
+  var DEFAULT_CITY = { city:"CHIBA", lat:35.6074, lon:140.1063, tz:"Asia/Tokyo" };
+  function validCoord(v, min, max, fallback){
+    var n = parseFloat(v);
+    return (isFinite(n) && n >= min && n <= max) ? n : fallback;
+  }
+  function validTz(v){
+    if(!v || v.length > 64 || !/^[A-Za-z0-9_+\-\/]+$/.test(v)) return DEFAULT_CITY.tz;
+    try { new Intl.DateTimeFormat("en-US", { timeZone: v }); return v; }
+    catch(e){ return DEFAULT_CITY.tz; }
+  }
+  function validCity(v){
+    v = (v || "").trim().slice(0, 40);
+    return v || DEFAULT_CITY.city;
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+    });
+  }
   var soloWidget = validWidget(params.get("widget"));
   var state = {
     widget: soloWidget || "weather",
     bg: validBg(params.get("bg")),
     emoji: params.get("emoji") === "1" || params.get("emoji") === "true",
-    color: validColor(params.get("color"))
+    color: validColor(params.get("color")),
+    city: validCity(params.get("city")),
+    lat: validCoord(params.get("lat"), -90, 90, DEFAULT_CITY.lat),
+    lon: validCoord(params.get("lon"), -180, 180, DEFAULT_CITY.lon),
+    tz: validTz(params.get("tz"))
   };
+  function displayCity(){
+    return /^[A-Za-z][A-Za-z .'-]*$/.test(state.city) ? state.city.toUpperCase() : state.city;
+  }
   function colorValue(c){ return COLORS[c] || c; }
   function colorParam(c){ return c.charAt(0)==="#" ? c.slice(1) : c; }
 
@@ -470,7 +557,7 @@
   function weatherHeadHTML(currentHTML){
     return '<div class="w-head">'
       + '<div>'
-      +   '<div class="place">CHIBA</div>'
+      +   '<div class="place'+(displayCity().length > 9 ? ' place-long' : '')+'">'+esc(displayCity())+'</div>'
       +   '<div class="place-sub">WEATHER</div>'
       +   '<div class="date-en" data-date-en>—</div>'
       +   '<div class="date-jp2" data-date-jp2>—</div>'
@@ -486,20 +573,20 @@
       + '<line x1="4" y1="32" x2="11" y2="32"/><line x1="53" y1="32" x2="60" y2="32"/>'
       + '<line x1="12" y1="12" x2="17" y2="17"/><line x1="47" y1="47" x2="52" y2="52"/>'
       + '<line x1="52" y1="12" x2="47" y2="17"/><line x1="17" y1="47" x2="12" y2="52"/></g>'
-      + '<circle cx="32" cy="32" r="13" fill="#ffd166"/>';
-    var moon = '<path d="M44 8a24 24 0 1 0 12 34A27 27 0 0 1 44 8z" fill="#f2c94c"/>'
+      + '<circle class="sun-core" cx="32" cy="32" r="13" fill="#ffd166"/>';
+    var moon = '<path class="moon-body" d="M44 8a24 24 0 1 0 12 34A27 27 0 0 1 44 8z" fill="#f2c94c"/>'
       + '<circle cx="50" cy="14" r="2.4" fill="#b9d9ee"/><circle cx="57" cy="24" r="1.8" fill="#b9d9ee"/>';
     var cloud = '<g class="drift"><path d="M20 46h27a11 11 0 0 0 1-21.9A16 16 0 0 0 17 30 10 10 0 0 0 20 46z" fill="#c9dcea"/></g>';
     var cloudDark = '<g class="drift"><path d="M20 44h27a11 11 0 0 0 1-21.9A16 16 0 0 0 17 28 10 10 0 0 0 20 44z" fill="#a9bfd1"/></g>';
-    var drops = '<g stroke="#5aa7d6" stroke-width="3.4" stroke-linecap="round">'
+    var drops = '<g class="drops" stroke="#5aa7d6" stroke-width="3.4" stroke-linecap="round">'
       + '<line x1="24" y1="50" x2="21" y2="58"/><line x1="34" y1="50" x2="31" y2="58"/><line x1="44" y1="50" x2="41" y2="58"/></g>';
-    var flakes = '<g fill="#8fc3e8"><circle cx="24" cy="53" r="2.6"/><circle cx="34" cy="57" r="2.6"/><circle cx="44" cy="53" r="2.6"/></g>';
-    var bolt = '<path d="M35 44 26 58h7l-3 8 11-15h-7l4-7z" fill="#f5b942"/>';
-    var fog = '<g stroke="#b6c7d4" stroke-width="3.4" stroke-linecap="round">'
+    var flakes = '<g class="flakes" fill="#8fc3e8"><circle cx="24" cy="53" r="2.6"/><circle cx="34" cy="57" r="2.6"/><circle cx="44" cy="53" r="2.6"/></g>';
+    var bolt = '<path class="bolt" d="M35 44 26 58h7l-3 8 11-15h-7l4-7z" fill="#f5b942"/>';
+    var fog = '<g class="fog-lines" stroke="#b6c7d4" stroke-width="3.4" stroke-linecap="round">'
       + '<line x1="18" y1="50" x2="46" y2="50"/><line x1="23" y1="57" x2="41" y2="57"/></g>';
     var body = {
       "sun": sun, "moon": moon,
-      "sun-cloud": '<circle cx="24" cy="22" r="10" fill="#ffd166"/>'
+      "sun-cloud": '<circle class="sun-core" cx="24" cy="22" r="10" fill="#ffd166"/>'
         + '<g stroke="#f5b942" stroke-width="3" stroke-linecap="round"><line x1="24" y1="4" x2="24" y2="9"/><line x1="6" y1="22" x2="11" y2="22"/><line x1="11" y1="9" x2="15" y2="13"/></g>'
         + '<g class="drift"><path d="M24 50h25a10 10 0 0 0 1-19.9A15 15 0 0 0 21 34 9.5 9.5 0 0 0 24 50z" fill="#c9dcea"/></g>',
       "cloud": cloud, "cloud-dark": cloudDark,
@@ -510,32 +597,56 @@
   }
 
   /* ---------- date / clock ticking ---------- */
-  function tick(){
+  var WEEKDAY_IDX = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
+  function currentParts(){
     var now = new Date();
-    var dow = now.getDay();
-    var dateJp = now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日（"+DOW_JP[dow]+"）";
-    var start = new Date(now.getFullYear(),0,0);
-    var dayOfYear = Math.floor((now - start) / 86400000);
+    try {
+      var fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: state.tz, weekday:"short", year:"numeric", month:"numeric",
+        day:"numeric", hour:"numeric", minute:"numeric", second:"numeric", hourCycle:"h23"
+      });
+      var p = {};
+      fmt.formatToParts(now).forEach(function(x){ p[x.type] = x.value; });
+      return {
+        year:+p.year, month:+p.month, day:+p.day,
+        hour:(+p.hour) % 24, minute:+p.minute, second:+p.second,
+        dow: WEEKDAY_IDX[p.weekday]
+      };
+    } catch(e) {
+      return {
+        year:now.getFullYear(), month:now.getMonth()+1, day:now.getDate(),
+        hour:now.getHours(), minute:now.getMinutes(), second:now.getSeconds(),
+        dow:now.getDay()
+      };
+    }
+  }
+  function tick(){
+    var now = currentParts();
+    var dow = now.dow;
+    var dateJp = now.year+"年"+now.month+"月"+now.day+"日（"+DOW_JP[dow]+"）";
+    var dayOfYear = Math.round((Date.UTC(now.year, now.month-1, now.day) - Date.UTC(now.year, 0, 0)) / 86400000);
     $all("[data-dow-en]").forEach(function(el){
       el.innerHTML = DOW_EN[dow] + '<span class="dot-end">.</span>';
     });
     $all("[data-date-jp]").forEach(function(el){ el.textContent = dateJp; });
     $all("[data-date-en]").forEach(function(el){
-      el.textContent = DOW_EN[dow] + ", " + MONTH_EN[now.getMonth()] + " " + now.getDate();
+      el.textContent = DOW_EN[dow] + ", " + MONTH_EN[now.month-1] + " " + now.day;
     });
     $all("[data-date-jp2]").forEach(function(el){
-      el.textContent = (now.getMonth()+1) + "月" + now.getDate() + "日（" + DOW_JP[dow] + "）";
+      el.textContent = now.month + "月" + now.day + "日（" + DOW_JP[dow] + "）";
     });
     $all("[data-day-sub]").forEach(function(el){
-      el.textContent = "今年 " + dayOfYear + "日目 ・ 残り " + ((isLeap(now.getFullYear())?366:365) - dayOfYear) + "日";
+      el.textContent = "今年 " + dayOfYear + "日目 ・ 残り " + ((isLeap(now.year)?366:365) - dayOfYear) + "日";
     });
-    $all("[data-clock]").forEach(function(el){ el.textContent = pad(now.getHours())+":"+pad(now.getMinutes()); });
-    $all("[data-clock-sec]").forEach(function(el){ el.textContent = pad(now.getSeconds()); });
+    $all("[data-clock]").forEach(function(el){ el.textContent = pad(now.hour)+":"+pad(now.minute); });
+    $all("[data-clock-sec]").forEach(function(el){ el.textContent = pad(now.second); });
   }
   function isLeap(y){ return (y%4===0 && y%100!==0) || y%400===0; }
 
-  /* ---------- weather (Open-Meteo, Chiba) ---------- */
-  var weatherCache = null, weatherLoading = false;
+  /* ---------- weather (Open-Meteo, selected city) ---------- */
+  var weatherCache = null, weatherCacheKey = "", weatherLoading = false;
+  var weatherSeq = 0, weatherPendingKey = "";
+  function weatherKey(){ return state.lat.toFixed(4)+","+state.lon.toFixed(4)+","+state.tz; }
   var WEATHER_CODES = {
     0:["clear sky","sun"],1:["mainly clear","sun"],2:["partly cloudy","sun-cloud"],3:["overcast","cloud-dark"],
     45:["foggy","fog"],48:["foggy","fog"],
@@ -552,7 +663,7 @@
   function renderWeather(){
     $all("[data-weather]").forEach(function(el){
       var mini = el.getAttribute("data-weather") === "mini";
-      if(weatherCache){
+      if(weatherCache && weatherCacheKey === weatherKey()){
         var d = weatherCache;
         var current = '<div class="row"><span class="icon">'+weatherIcon(d.icon)+'</span>'
           + '<span class="temp">'+d.temp+'<small>°C</small></span></div>'
@@ -586,18 +697,22 @@
   }
 
   function fetchWeather(force){
-    if(weatherLoading || (weatherCache && !force)) { renderWeather(); return; }
-    weatherLoading = true; renderWeather();
+    var key = weatherKey();
+    if(!force && weatherCache && weatherCacheKey === key){ renderWeather(); return; }
+    if(!force && weatherLoading && weatherPendingKey === key){ renderWeather(); return; }
+    weatherLoading = true; weatherPendingKey = key; renderWeather();
+    var seq = ++weatherSeq;
     var url = "https://api.open-meteo.com/v1/forecast"
-      + "?latitude=35.6074&longitude=140.1063"
+      + "?latitude=" + state.lat + "&longitude=" + state.lon
       + "&current=temperature_2m,weather_code,is_day"
       + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
-      + "&timezone=Asia%2FTokyo&forecast_days=7";
+      + "&timezone=" + encodeURIComponent(state.tz) + "&forecast_days=7";
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 9000) : null;
     fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(j){
+        if(seq !== weatherSeq) return;
         var c = j.current, daily = j.daily;
         var code = WEATHER_CODES[c.weather_code] || ["—","cloud"];
         var icon = code[1];
@@ -618,9 +733,13 @@
             };
           })
         };
+        weatherCacheKey = key;
       })
-      .catch(function(){ weatherCache = null; })
+      .catch(function(){
+        if(seq === weatherSeq){ weatherCache = null; weatherCacheKey = ""; }
+      })
       .then(function(){
+        if(seq !== weatherSeq) return;
         weatherLoading = false;
         if(timer) clearTimeout(timer);
         renderWeather();
@@ -649,20 +768,128 @@
 
   var baseInput = $("#baseUrl");
 
+  /* ---------- city picker (Weather) ---------- */
+  var POPULAR_CITIES = [
+    { label:"千葉",   city:"CHIBA",  lat:35.6074, lon:140.1063, tz:"Asia/Tokyo" },
+    { label:"東京",   city:"東京",   lat:35.6895, lon:139.6917, tz:"Asia/Tokyo" },
+    { label:"大阪",   city:"大阪",   lat:34.6938, lon:135.5011, tz:"Asia/Tokyo" },
+    { label:"名古屋", city:"名古屋", lat:35.1815, lon:136.9066, tz:"Asia/Tokyo" },
+    { label:"京都",   city:"京都",   lat:35.0116, lon:135.7681, tz:"Asia/Tokyo" },
+    { label:"福岡",   city:"福岡",   lat:33.5902, lon:130.4017, tz:"Asia/Tokyo" },
+    { label:"札幌",   city:"札幌",   lat:43.0667, lon:141.3500, tz:"Asia/Tokyo" },
+    { label:"那覇",   city:"那覇",   lat:26.2124, lon:127.6809, tz:"Asia/Tokyo" }
+  ];
+  var cityInput = $("#cityInput"), cityResults = $("#cityResults"), cityNote = $("#cityNote");
+  var CITY_NOTE_DEFAULT = cityNote.textContent;
+
+  function selectCity(c){
+    state.city = c.city; state.lat = c.lat; state.lon = c.lon; state.tz = c.tz || "Asia/Tokyo";
+    state.widget = "weather";
+    cityInput.value = "";
+    cityResults.innerHTML = "";
+    cityNote.textContent = CITY_NOTE_DEFAULT;
+    render();
+    toast(displayCity() + " の天気にしました 🫧");
+  }
+
+  $("#cityChips").innerHTML = POPULAR_CITIES.map(function(c, i){
+    return '<button type="button" class="opt" data-city-idx="'+i+'" aria-pressed="false">'+esc(c.label)+'</button>';
+  }).join("");
+  $all("#cityChips .opt").forEach(function(b){
+    b.addEventListener("click", function(){
+      selectCity(POPULAR_CITIES[+b.getAttribute("data-city-idx")]);
+    });
+  });
+
+  var citySearchTimer = null, citySearchSeq = 0;
+  function geocode(name){
+    var url = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(name)
+      + "&count=6&language=ja&format=json";
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function(j){ return j.results || []; });
+  }
+  function searchCity(q){
+    var seq = ++citySearchSeq;
+    cityNote.textContent = "検索中…";
+    /* 「大阪」だけでは見つからないことがあるので、市・区・町を補って探し直す */
+    var variants = [q];
+    if(/[぀-ヿ㐀-鿿]/.test(q) && !/[市区町村都道府県]$/.test(q)){
+      variants.push(q + "市", q + "区", q + "町");
+    }
+    function tryNext(i){
+      if(i >= variants.length) return Promise.resolve([]);
+      return geocode(variants[i]).then(function(results){
+        return results.length ? results : tryNext(i + 1);
+      });
+    }
+    tryNext(0).then(function(results){
+      if(seq !== citySearchSeq) return;
+      if(!results.length){
+        cityResults.innerHTML = "";
+        cityNote.textContent = "見つかりませんでした。「大阪市」のように市まで入れるか、Paris のように英語で試してみてください。";
+        return;
+      }
+      cityNote.textContent = "候補から選んでください。";
+      cityResults.innerHTML = results.map(function(r, i){
+        var sub = [r.admin1, r.country].filter(Boolean).join(" ・ ");
+        return '<button type="button" class="city-result" data-result-idx="'+i+'">'
+          + '<span class="r-name">'+esc(r.name)+'</span>'
+          + '<span class="r-sub">'+esc(sub)+'</span></button>';
+      }).join("");
+      $all(".city-result", cityResults).forEach(function(b){
+        b.addEventListener("click", function(){
+          var r = results[+b.getAttribute("data-result-idx")];
+          selectCity({ city:r.name, lat:r.latitude, lon:r.longitude, tz:r.timezone || "Asia/Tokyo" });
+        });
+      });
+    }).catch(function(){
+      if(seq !== citySearchSeq) return;
+      cityResults.innerHTML = "";
+      cityNote.textContent = "検索できませんでした。通信を確認して、もう一度入力してみてください。";
+    });
+  }
+  cityInput.addEventListener("input", function(){
+    var q = cityInput.value.trim();
+    clearTimeout(citySearchTimer);
+    if(q.length < 2){
+      citySearchSeq++;
+      cityResults.innerHTML = "";
+      cityNote.textContent = CITY_NOTE_DEFAULT;
+      return;
+    }
+    citySearchTimer = setTimeout(function(){ searchCity(q); }, 400);
+  });
+  cityInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){
+      e.preventDefault();
+      var q = cityInput.value.trim();
+      if(q.length >= 2){ clearTimeout(citySearchTimer); searchCity(q); }
+    }
+  });
+
   function embedURL(){
     var base = baseInput.value.trim();
     var sep = !base ? "?" : (base.indexOf("?") >= 0 ? "&" : "?");
-    return base + sep
+    var url = base + sep
       + "widget=" + state.widget
       + "&bg=" + state.bg
       + "&emoji=" + (state.emoji ? "1" : "0")
       + "&color=" + colorParam(state.color);
+    if(state.widget === "weather"){
+      url += "&city=" + encodeURIComponent(state.city)
+        + "&lat=" + state.lat.toFixed(4)
+        + "&lon=" + state.lon.toFixed(4)
+        + "&tz=" + encodeURIComponent(state.tz);
+    }
+    return url;
   }
 
   var NOTES = {
     day: "Day：曜日を大きく。日付と「今年何日目か」も出ます。",
     clock: "Clock：秒までリアルタイムで動きます。",
-    weather: "Weather：千葉の天気と7日予報の上に、今日の日付と曜日。開くたびに最新を取得します。"
+    weather: "Weather：選んだ都市の天気と7日予報の上に、今日の日付と曜日。開くたびに最新を取得します。"
   };
 
   function render(){
@@ -670,7 +897,15 @@
       $('[data-mini="'+w.id+'"]').innerHTML = widgetHTML(w.id, "mini");
     });
     $("#preview").innerHTML = widgetHTML(state.widget);
-    $("#previewNote").textContent = NOTES[state.widget];
+    $("#previewNote").textContent = state.widget === "weather"
+      ? "Weather：" + displayCity() + "の天気と7日予報の上に、今日の日付と曜日。開くたびに最新を取得します。"
+      : NOTES[state.widget];
+    $("#cityCurrent").innerHTML = "いまの都市 <b>" + esc(displayCity()) + "</b>";
+    $all("#cityChips .opt").forEach(function(b){
+      var c = POPULAR_CITIES[+b.getAttribute("data-city-idx")];
+      var active = Math.abs(c.lat - state.lat) < 0.01 && Math.abs(c.lon - state.lon) < 0.01;
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
 
     $all("[data-pick]").forEach(function(b){
       b.setAttribute("aria-pressed", b.getAttribute("data-pick") === state.widget ? "true" : "false");
