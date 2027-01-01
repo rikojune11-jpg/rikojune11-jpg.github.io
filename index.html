@@ -259,6 +259,7 @@
   .w-weather .temp{font-size:min(11.5cqw,15vh);font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .w-weather .temp small{font-size:.42em;font-weight:600;opacity:.65;vertical-align:.55em;margin-left:.08em}
   .w-weather .cond{font-size:min(3.8cqw,5vh);font-weight:600;opacity:.75;margin-top:1cqw}
+  .w-weather .updated{font-size:min(2.7cqw,3.6vh);font-weight:600;opacity:.42;margin-top:.7cqw;letter-spacing:.05em;font-variant-numeric:tabular-nums}
   .w-weather .forecast{
     display:grid;grid-template-columns:repeat(7,1fr);gap:1cqw;
     margin-top:3.6cqw;padding-top:3.2cqw;border-top:1px solid rgba(47,58,69,.10);
@@ -305,7 +306,7 @@
   @keyframes boltflicker{0%,100%{opacity:1}42%{opacity:.35}58%{opacity:.95}72%{opacity:.45}}
   @keyframes fogslide{from{transform:translateX(-3.4px)}to{transform:translateX(3.4px)}}
 
-  .mini .w-weather .forecast,.mini .w-weather .date-jp2,.mini .w-weather .place-sub,.mini .w-day .sub{display:none}
+  .mini .w-weather .forecast,.mini .w-weather .date-jp2,.mini .w-weather .place-sub,.mini .w-weather .updated,.mini .w-day .sub{display:none}
   .mini .w-weather .inner{padding:6cqw}
   .mini .w-weather .place{font-size:8cqw}
   .mini .w-weather .place-long{font-size:5.8cqw}
@@ -643,6 +644,7 @@
   /* ---------- weather (Open-Meteo, selected city) ---------- */
   var weatherCache = null, weatherCacheKey = "", weatherLoading = false;
   var weatherSeq = 0, weatherPendingKey = "";
+  var weatherFetchedAt = 0; /* 最後に天気を取得できた時刻（ms） */
   function weatherKey(){ return state.lat.toFixed(4)+","+state.lon.toFixed(4)+","+state.tz; }
   var WEATHER_CODES = {
     0:["clear sky","sun"],1:["mainly clear","sun"],2:["partly cloudy","sun-cloud"],3:["overcast","cloud-dark"],
@@ -664,7 +666,8 @@
         var d = weatherCache;
         var current = '<div class="row"><span class="icon">'+weatherIcon(d.icon)+'</span>'
           + '<span class="temp">'+d.temp+'<small>°C</small></span></div>'
-          + '<div class="cond">'+d.cond+'</div>';
+          + '<div class="cond">'+d.cond+'</div>'
+          + (d.updatedLabel ? '<div class="updated">'+d.updatedLabel+' 更新</div>' : '');
         var forecast = "";
         if(!mini){
           forecast = '<div class="forecast">' + d.days.map(function(day){
@@ -696,17 +699,22 @@
   function fetchWeather(force){
     var key = weatherKey();
     if(!force && weatherCache && weatherCacheKey === key){ renderWeather(); return; }
-    if(!force && weatherLoading && weatherPendingKey === key){ renderWeather(); return; }
+    /* 同じ都市の取得が進行中なら重ねて投げない（focusとvisibilitychangeの二重発火対策） */
+    if(weatherLoading && weatherPendingKey === key){ renderWeather(); return; }
     weatherLoading = true; weatherPendingKey = key; renderWeather();
     var seq = ++weatherSeq;
+    /* キャッシュ回避：毎回違うURLにして、ブラウザ／中間キャッシュの古い応答を使わせない */
     var url = "https://api.open-meteo.com/v1/forecast"
       + "?latitude=" + state.lat + "&longitude=" + state.lon
       + "&current=temperature_2m,weather_code,is_day"
       + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
-      + "&timezone=" + encodeURIComponent(state.tz) + "&forecast_days=7";
+      + "&timezone=" + encodeURIComponent(state.tz) + "&forecast_days=7"
+      + "&_=" + Date.now();
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 9000) : null;
-    fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+    var opts = { cache: "no-store" };
+    if(ctrl) opts.signal = ctrl.signal;
+    fetch(url, opts)
       .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
       .then(function(j){
         if(seq !== weatherSeq) return;
@@ -714,9 +722,11 @@
         var code = WEATHER_CODES[c.weather_code] || ["—","cloud"];
         var icon = code[1];
         if(icon === "sun" && c.is_day === 0) icon = "moon";
+        var fetchedParts = currentParts();
         weatherCache = {
           cond: code[0], icon: icon,
           temp: Math.round(c.temperature_2m),
+          updatedLabel: pad(fetchedParts.hour) + ":" + pad(fetchedParts.minute),
           days: daily.time.map(function(t, i){
             var parts = t.split("-");
             var date = new Date(+parts[0], +parts[1]-1, +parts[2]);
@@ -731,9 +741,11 @@
           })
         };
         weatherCacheKey = key;
+        weatherFetchedAt = Date.now();
       })
       .catch(function(){
-        if(seq === weatherSeq){ weatherCache = null; weatherCacheKey = ""; }
+        /* 再取得に失敗しても、表示中の天気は消さない。初回失敗のときだけエラー表示になる */
+        if(seq === weatherSeq && weatherCacheKey !== key){ weatherCache = null; weatherCacheKey = ""; }
       })
       .then(function(){
         if(seq !== weatherSeq) return;
@@ -742,6 +754,30 @@
         renderWeather();
       });
   }
+
+  /* ---------- 自動更新 ----------
+     Notionの埋め込みは、ページを開き直しても裏で生き続けて再読み込みされないことがある。
+     そのため「表示に戻ったとき」と「15分ごと」に、日付の再計算と天気の再取得をする。
+     単体表示（?widget=weather）でもカスタマイズ画面のプレビューでも同じ。 */
+  function refreshWeather(minAgeMs){
+    tick(); /* 日付・曜日・時刻を今に合わせ直す */
+    var stale = !weatherCache || weatherCacheKey !== weatherKey()
+      || (Date.now() - weatherFetchedAt >= minAgeMs);
+    if(stale) fetchWeather(true);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") refreshWeather(60 * 1000);
+  });
+  window.addEventListener("focus", function(){ refreshWeather(60 * 1000); });
+  /* bfcacheから復元されたとき（戻る操作やアプリの再開時）も取り直す */
+  window.addEventListener("pageshow", function(e){
+    if(e.persisted) refreshWeather(0);
+  });
+  /* 開きっぱなしでも15分ごとに更新。裏にいる間は見送り、戻ったときに上の処理で取り直す。
+     1分ごとに鮮度を見るので、スリープやタイマー抑制で間隔がずれても追いつく。 */
+  setInterval(function(){
+    if(document.visibilityState === "visible") refreshWeather(15 * 60 * 1000);
+  }, 60 * 1000);
 
   /* ---------- solo mode ---------- */
   if(soloWidget){
@@ -886,7 +922,7 @@
   var NOTES = {
     day: "Day：曜日を大きく。日付と「今年何日目か」も出ます。",
     clock: "Clock：秒までリアルタイムで動きます。",
-    weather: "Weather：選んだ都市の天気と7日予報の上に、今日の日付と曜日。開くたびに最新を取得します。"
+    weather: "Weather：選んだ都市の天気と7日予報の上に、今日の日付と曜日。開くたびに最新を取得し、15分ごとに自動更新します。"
   };
 
   function render(){
@@ -895,7 +931,7 @@
     });
     $("#preview").innerHTML = widgetHTML(state.widget);
     $("#previewNote").textContent = state.widget === "weather"
-      ? "Weather：" + displayCity() + "の天気と7日予報の上に、今日の日付と曜日。開くたびに最新を取得します。"
+      ? "Weather：" + displayCity() + "の天気と7日予報の上に、今日の日付と曜日。開くたびに最新を取得し、15分ごとに自動更新します。"
       : NOTES[state.widget];
     $("#cityCurrent").innerHTML = "いまの都市 <b>" + esc(displayCity()) + "</b>";
     $all("#cityChips .opt").forEach(function(b){
